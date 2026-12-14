@@ -436,6 +436,21 @@
                                                 </div>
 
                                                 <div class="form-group col-md-12 mb-4">
+                                                    <div class="cs-consent-group">
+                                                        <label class="cs-consent-item" for="consentData">
+                                                            <input type="checkbox" class="cs-consent-checkbox" id="consentData" name="consentData" required>
+                                                            <span class="cs-consent-text">I consent to the processing of my personal data for the purpose of responding to my enquiry.</span>
+                                                        </label>
+                                                        <div class="help-block with-errors" id="consent-error"></div>
+
+                                                        <label class="cs-consent-item" for="consentNewsletter">
+                                                            <input type="checkbox" class="cs-consent-checkbox" id="consentNewsletter" name="consentNewsletter">
+                                                            <span class="cs-consent-text">I agree to receive newsletters, promotional communications and company updates. <span class="cs-optional-tag">(Optional)</span></span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group col-md-12 mb-4">
                                                     <div class="g-recaptcha" 
                                                          data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
                                                          data-callback="onRecaptchaSuccess"
@@ -585,6 +600,11 @@
                             <div class="footer-copyright-text">
 
                                 <p>©2026-2027 Accutest Research Laboratories Pvt. Ltd.</p>
+                                <div class="footer-legal-links">
+                                    <a href="privacy-policy.html">Privacy Policy</a>
+                                    <span class="footer-legal-sep">|</span>
+                                    <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+                                </div>
                             </div>
                             <!-- Footer Copyright End -->
                         </div>
@@ -749,6 +769,82 @@
                     border-radius: 6px;
                     border-left: 3px solid #ff4d4d;
                 }
+
+                /* Contact Form Consent Checkboxes */
+                .cs-consent-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    margin-top: 4px;
+                }
+
+                .cs-consent-item {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    cursor: pointer;
+                    margin: 0;
+                    user-select: none;
+                }
+
+                .cs-consent-checkbox {
+                    appearance: none;
+                    -webkit-appearance: none;
+                    width: 19px;
+                    height: 19px;
+                    min-width: 19px;
+                    margin-top: 2px;
+                    border: 2px solid rgba(255, 255, 255, 0.75);
+                    border-radius: 5px;
+                    background-color: #ffffff;
+                    cursor: pointer;
+                    position: relative;
+                    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+                }
+
+                .cs-consent-checkbox:hover {
+                    border-color: #4cc38a;
+                }
+
+                .cs-consent-checkbox:focus {
+                    outline: none;
+                    border-color: #4cc38a;
+                    box-shadow: 0 0 0 3px rgba(76, 195, 138, 0.3);
+                }
+
+                .cs-consent-checkbox:checked {
+                    background-color: #007d55;
+                    border-color: #007d55;
+                }
+
+                .cs-consent-checkbox:checked::after {
+                    content: "";
+                    position: absolute;
+                    left: 5px;
+                    top: 1px;
+                    width: 5px;
+                    height: 10px;
+                    border: solid #ffffff;
+                    border-width: 0 2.2px 2.2px 0;
+                    transform: rotate(45deg);
+                }
+
+                .cs-consent-checkbox.is-invalid {
+                    border-color: #ff4d4d !important;
+                    box-shadow: 0 0 0 3px rgba(255, 77, 77, 0.25) !important;
+                }
+
+                .cs-consent-text {
+                    color: rgba(255, 255, 255, 0.95);
+                    font-size: 14.5px;
+                    font-weight: 400;
+                    line-height: 1.5;
+                }
+
+                .cs-optional-tag {
+                    color: rgba(255, 255, 255, 0.75);
+                    font-size: 13.5px;
+                }
             </style>
             <!-- Footer End -->
 
@@ -781,6 +877,8 @@
                     const phoneInput = document.getElementById('phone');
                     const serviceInput = document.getElementById('wslf');
                     const messageInput = document.getElementById('message');
+                    const consentDataInput = document.getElementById('consentData');
+                    const consentNewsletterInput = document.getElementById('consentNewsletter');
 
                     const btnText = document.getElementById('btnText');
                     const btnLoader = document.getElementById('btnLoader');
@@ -980,6 +1078,16 @@
                         return true;
                     }
 
+                    function validateConsent() {
+                        if (!consentDataInput) return true;
+                        if (!consentDataInput.checked) {
+                            setFieldError(consentDataInput, 'consent-error', 'Please consent to the processing of your personal data to proceed.');
+                            return false;
+                        }
+                        clearFieldError(consentDataInput, 'consent-error');
+                        return true;
+                    }
+
                     function validateCaptcha() {
                         let captchaResponse = '';
                         if (typeof grecaptcha !== 'undefined') {
@@ -1029,6 +1137,9 @@
                         messageInput.addEventListener('blur', validateMessage);
                         messageInput.addEventListener('input', function () { if (this.classList.contains('is-invalid')) validateMessage(); });
                     }
+                    if (consentDataInput) {
+                        consentDataInput.addEventListener('change', validateConsent);
+                    }
 
                     // Form submission logic
                     contactForm.addEventListener("submit", function (e) {
@@ -1041,9 +1152,10 @@
                         const isPhoneValid = validatePhone();
                         const isServiceValid = validateService();
                         const isMessageValid = validateMessage();
+                        const isConsentValid = validateConsent();
                         const isCaptchaValid = validateCaptcha();
 
-                        if (!isNameValid || !isCompanyValid || !isCountryValid || !isEmailValid || !isPhoneValid || !isServiceValid || !isMessageValid || !isCaptchaValid) {
+                        if (!isNameValid || !isCompanyValid || !isCountryValid || !isEmailValid || !isPhoneValid || !isServiceValid || !isMessageValid || !isConsentValid || !isCaptchaValid) {
                             const firstInvalid = contactForm.querySelector('.is-invalid');
                             if (firstInvalid) {
                                 firstInvalid.focus();
@@ -1074,6 +1186,8 @@
                         formData.append('Phone', phoneInput.value.trim());
                         formData.append('Service', serviceInput.value.trim());
                         formData.append('Message', messageInput.value.trim());
+                        formData.append('ConsentDataProcessing', consentDataInput && consentDataInput.checked ? 'Yes' : 'No');
+                        formData.append('ConsentNewsletter', consentNewsletterInput && consentNewsletterInput.checked ? 'Yes' : 'No');
                         if (typeof grecaptcha !== 'undefined') {
                             formData.append('g-recaptcha-response', grecaptcha.getResponse());
                         }
@@ -1103,7 +1217,7 @@
                                 if (typeof grecaptcha !== 'undefined') {
                                     grecaptcha.reset();
                                 }
-                                [nameInput, companyInput, countryInput, emailInput, phoneInput, serviceInput, messageInput].forEach(inp => {
+                                [nameInput, companyInput, countryInput, emailInput, phoneInput, serviceInput, messageInput, consentDataInput].forEach(inp => {
                                     if (inp) inp.classList.remove('is-invalid');
                                 });
                             } else {

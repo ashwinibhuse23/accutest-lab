@@ -9078,3 +9078,29 @@ body {
     border-radius: 50%;
     filter: brightness(100.5);
 }
+
+/* Footer Legal Links */
+.footer-legal-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.footer-legal-links a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.footer-legal-links a:hover {
+    color: #3aa76d;
+    text-decoration: underline;
+}
+
+.footer-legal-sep {
+    color: rgba(255, 255, 255, 0.4);
+}
